@@ -1,0 +1,50 @@
+/* Page styles shared by the designer and the print export.
+   Print rule: everything here must be opaque (no rgba, opacity, shadows, blend modes)
+   because Lulu requires flattened files. Editor-only effects live under .ed */
+/* Static (non-variable) font files: Chromium embeds these as real TrueType fonts in the PDF.
+   Variable fonts get converted to Type 3 glyphs, which Lulu rejects. */
+@font-face { font-family: "Inter"; src: url("/app/fonts/Inter-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Inter"; src: url("/app/fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; }
+@font-face { font-family: "Inter"; src: url("/app/fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Inter"; src: url("/app/fonts/Inter-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; }
+
+.pg { position: relative; overflow: hidden; background: #ffffff; container-type: inline-size;
+      font-family: "Inter", sans-serif; color: #1d1d1f; font-feature-settings: "ss01", "cv11"; }
+.pg .decor { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pg .slot { position: absolute; overflow: hidden; background: #ececec; }
+.pg .slot.round { border-radius: 50%; }
+.pg .slot img { position: absolute; display: block; max-width: none; user-select: none; }
+.pg .tx { position: absolute; line-height: 1.3; }
+
+.pg .cap .date { text-transform: uppercase; letter-spacing: .2em; color: #8e8e93; font-weight: 500; }
+.pg .cap .desc { color: #3a3a3c; margin-top: .25em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pg .cap.over { display: flex; flex-direction: column; justify-content: flex-end; color: #ffffff; }
+.pg .cap.over .date { color: #ffffff; margin-top: .6em; }
+.pg .cap.over .desc { color: #ffffff; font-weight: 500; -webkit-line-clamp: 3; margin: 0; }
+
+.pg .title { font-weight: 600; letter-spacing: -.025em; line-height: 1; }
+.pg .chapter { font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
+.pg .closing { font-style: italic; line-height: 1.35; text-align: center; white-space: pre-line;
+               display: flex; align-items: center; justify-content: center; }
+.pg .chapter-no { font-weight: 600; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.pg .quote { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #3a3a3c; }
+.pg .quote .qtext { font-style: italic; line-height: 1.35; }
+.pg .quote .date { text-transform: uppercase; letter-spacing: .2em; color: #8e8e93; font-weight: 500; margin-top: 1em; }
+.pg .kicker { text-transform: uppercase; letter-spacing: .3em; color: #8e8e93; font-weight: 500; }
+.pg .folio { color: #aeaeb2; font-variant-numeric: tabular-nums; }
+.pg .folio.dot { color: #6e6e73; font-weight: 500; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.pg .toc { display: flex; align-items: baseline; border-bottom: 0.75pt solid #e5e5ea; }
+.pg .toc .name { flex: 1; }
+.pg .toc .pnum { color: #8e8e93; font-variant-numeric: tabular-nums; }
+.pg .rule { position: absolute; border-top: 0.75pt solid #d1d1d6; height: 0 !important; }
+
+.pg.cover { background: #ffffff; }
+.pg .spine { position: absolute; background: #1d1d1f; }
+.pg .spine-text { color: #ffffff; text-transform: uppercase; letter-spacing: .32em; font-weight: 500; white-space: pre;
+                  text-align: center; transform: translate(-50%, -50%) rotate(90deg); line-height: 1; }
+.pg .cover-title { color: #ffffff; font-weight: 600; letter-spacing: -.025em; line-height: 1; display: flex; align-items: flex-end; }
+.pg .cover-sub { color: #ffffff; text-transform: uppercase; letter-spacing: .32em; font-weight: 400; }
+.pg .back-text { color: #3a3a3c; text-align: center; }
+
+/* editor-only: on-screen stand-in for the gradient export.py bakes into the photo pixels */
+.pg .scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.5) 0%, rgba(0,0,0,.18) 26%, rgba(0,0,0,0) 45%); pointer-events: none; }

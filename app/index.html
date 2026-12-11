@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Designer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app/book.css">
+<link rel="stylesheet" href="/app/designer.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="btn small" href="/app/projects.html" title="All your books">‹ Books</a>
+    <span class="book-name" id="bookName">Loading…</span>
+    <span class="facts" id="facts"></span>
+    <span class="grow"></span>
+    <label class="toggle"><input type="checkbox" id="guides" checked> Show print guides</label>
+    <button class="btn icon" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
+    <button class="btn icon" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
+    <span class="save-state" id="saveState"></span>
+    <button class="btn" id="spellBtn" title="Check the spelling of every caption, chapter and title">Check spelling</button>
+    <button class="btn primary" id="exportBtn">Export for Lulu</button>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Pages"></nav>
+
+  <main class="stage" id="stage">
+    <button class="stage-nav prev" id="prev" aria-label="Previous spread">‹</button>
+    <div class="spread" id="spread"></div>
+    <div class="stage-hint" id="hint"></div>
+    <button class="stage-nav next" id="next" aria-label="Next spread">›</button>
+  </main>
+
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="selected" role="tab">Selected</button>
+      <button class="tab" data-tab="book" role="tab">Book</button>
+      <button class="tab" data-tab="videos" role="tab">Videos</button>
+    </div>
+    <div class="panel" id="panel"></div>
+  </aside>
+
+  <section class="tray" aria-label="Photos">
+    <div class="tray-head" id="trayHead"></div>
+    <div class="tray-strip" id="tray"></div>
+  </section>
+
+<script src="/app/book.js"></script>
+<script src="/app/designer.js"></script>
+</body>
+</html>

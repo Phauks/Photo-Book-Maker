@@ -1,0 +1,5 @@
+playwright
+PyMuPDF
+Pillow
+imageio-ffmpeg
+pytest

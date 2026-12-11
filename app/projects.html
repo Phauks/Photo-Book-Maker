@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your books · Book Designer</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: "Inter"; src: url(/app/fonts/Inter-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: "Inter"; src: url(/app/fonts/Inter-SemiBold.ttf); font-weight: 600; }
+  :root {
+    --desk: #232220; --panel: #2b2a27; --panel-2: #34332f; --line: #44423d; --line-2: #57544e;
+    --text: #f1efe9; --mute: #aaa69c; --cyan: #00a0e3; --magenta: #e5007e; --red: #ff5a52; --r: 6px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--desk); color: var(--text); font: 14px/1.5 "Inter", system-ui, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 28px 80px; }
+  h1 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; margin: 0 0 4px; }
+  .muted { color: var(--mute); }
+  .small { font-size: 12px; }
+  .btn { border: 1px solid var(--line-2); background: var(--panel-2); border-radius: var(--r); padding: 6px 12px; white-space: nowrap; }
+  .btn:hover { border-color: var(--mute); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.primary { background: var(--text); color: #1a1918; border-color: var(--text); font-weight: 600; }
+  .new { display: flex; gap: 8px; margin: 28px 0 32px; }
+  .new input { flex: 0 1 340px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r); padding: 6px 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .card.last { border-color: var(--magenta); }
+  .cover { aspect-ratio: 11 / 8.5; background: var(--panel-2) center / cover no-repeat; display: grid; place-items: center; color: var(--mute); }
+  .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .title { font-weight: 600; font-size: 16px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .err { color: var(--red); min-height: 1.5em; }
+  code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your books</h1>
+  <div class="muted">Each book has its own photos, layout and exports. Books are kept in <code id="home"></code></div>
+  <form class="new" id="newForm">
+    <input id="newName" placeholder="New book name, e.g. Summer 2025" maxlength="80" aria-label="New book name" required>
+    <button class="btn primary">Create book</button>
+  </form>
+  <div class="err" id="err"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const scoped = (name, path) => `/p/${encodeURIComponent(name)}${path}`;
+const designer = name => `/app/index.html?project=${encodeURIComponent(name)}`;
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs))
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v);
+  n.append(...kids.flat().filter(k => k !== '' && k != null));
+  return n;
+}
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error(data.error || `Failed (${r.status})`);
+  return data;
+}
+
+// Build working copies of the photos folder (first time: about a second per photo), then open the book.
+async function open(p, button, rescan) {
+  try {
+    if (rescan || (!p.prepared && p.filesInFolder)) {
+      document.querySelectorAll('button').forEach(b => b.disabled = true);
+      button.textContent = `Preparing ${p.filesInFolder} files…`;
+      await post(scoped(p.name, '/api/prepare'));
+    }
+    if (rescan) return load();
+    location.href = designer(p.name);
+  } catch (e) { $('#err').textContent = e.message; load(); }
+}
+
+function card(p, last) {
+  const what = p.prepared ? `${p.photos} photos${p.videos ? `, ${p.videos} videos` : ''}`
+    : p.filesInFolder ? `${p.filesInFolder} files in the photos folder, not prepared yet` : 'No photos yet';
+  const openBtn = el('button', { class: 'btn primary', onclick: () => open(p, openBtn, false) }, 'Open');
+  const scanBtn = el('button', { class: 'btn', title: 'Pick up photos added to the photos folder', onclick: () => open(p, scanBtn, true) }, 'Rescan photos');
+  const cover = el('div', { class: 'cover' }, p.cover ? '' : 'No cover yet');
+  if (p.cover) cover.style.backgroundImage = `url("${scoped(p.name, `/thumbs/${p.cover}.jpg`)}")`;
+  return el('div', { class: 'card' + (last ? ' last' : '') }, cover,
+    el('div', { class: 'body' },
+      el('div', { class: 'title' }, p.title || p.name),
+      p.title && p.title !== p.name ? el('div', { class: 'muted small' }, `Folder: ${p.name}`) : '',
+      el('div', { class: 'muted small' }, what),
+      p.modified ? el('div', { class: 'muted small' }, 'Last saved ' + new Date(p.modified * 1000).toLocaleString()) : '',
+      el('div', { class: 'row' }, openBtn, scanBtn,
+        el('button', { class: 'btn', title: p.photosFolder, onclick: () => post(scoped(p.name, '/api/open-photos')).catch(e => $('#err').textContent = e.message) }, 'Photos folder'))));
+}
+
+async function load() {
+  const data = await (await fetch('/api/projects')).json();
+  $('#home').textContent = data.home;
+  const grid = $('#grid');
+  grid.innerHTML = '';
+  if (!data.projects.length)
+    grid.append(el('div', { class: 'muted' }, 'No books yet. Give your first one a name above, then put its photos in the folder it opens.'));
+  grid.append(...data.projects.map(p => card(p, p.name === data.last)));
+}
+
+$('#newForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#err').textContent = '';
+  try {
+    const p = await post('/api/projects', { name: $('#newName').value.trim() });
+    $('#newName').value = '';
+    await post(scoped(p.name, '/api/open-photos')).catch(() => {});
+    await load();
+  } catch (err) { $('#err').textContent = err.message; }
+});
+load();
+</script>
+</body>
+</html>

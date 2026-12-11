@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Print</title>
+<link rel="stylesheet" href="/app/book.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  .pg { page-break-after: always; break-after: page; }
+</style>
+</head>
+<body>
+<script src="/app/book.js"></script>
+<script>
+// ?project=<book>  &doc=interior|cover  &mode=measure|final
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const doc = q.get('doc') || 'interior', mode = q.get('mode') || 'measure';
+  const state = await (await fetch(Book.url('/api/state'))).json();
+  const project = state.project;
+  const media = new Map(state.media.photos.map(p => [p.id, p]));
+  const spec = state.specs[project.book.binding || 'hardcover'];
+  const total = Book.totalPages(project, spec);
+  const ctx = { media, project, spec, total };
+  if (!Array.isArray(project.book.backPhotos)) project.book.backPhotos = Book.autoBack(ctx);
+  const jobs = [];
+  const opts = { mode, jobs, quality: q.get('q') || '92' };  // export.py picks the JPEG quality
+  const css = document.createElement('style');
+
+  if (doc === 'cover') {
+    const c = Book.coverSpec(spec, total);
+    css.textContent = `@page { size: ${c.W}in ${c.H}in; margin: 0 } .pg { width: ${c.W}in; height: ${c.H}in }`;
+    document.body.appendChild(Book.renderCover(ctx, opts));
+  } else {
+    const ps = Book.pageSpec(spec, total);
+    css.textContent = `@page { size: ${ps.W}in ${ps.H}in; margin: 0 } .pg { width: ${ps.W}in; height: ${ps.H}in }`;
+    const pages = Array.from({ length: total }, (_, i) => Book.pageAtIndex(project, total, i));
+    pages.forEach((p, i) => document.body.appendChild(Book.renderPage(ctx, p, i + 1, opts)));
+  }
+  document.head.appendChild(css);
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(img => img.complete ? null :
+    new Promise(r => { img.onload = img.onerror = r; })));
+  const broken = [...document.images].filter(i => !i.naturalWidth).map(i => i.src);
+  window.__result = { jobs, total, broken, pages: project.pages.length };
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
